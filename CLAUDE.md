@@ -11,12 +11,13 @@ LLM Council is a 3-stage deliberation system where multiple LLMs collaboratively
 ### Backend Structure (`backend/`)
 
 **`config.py`**
-- Contains `COUNCIL_MODELS` (list of OpenRouter model identifiers)
+- Contains `COUNCIL_MODELS` (list of `<provider>/<model>` identifiers)
 - Contains `CHAIRMAN_MODEL` (model that synthesizes final answer)
-- Uses environment variable `OPENROUTER_API_KEY` from `.env`
+- Contains `TITLE_MODEL` (fast/cheap model for conversation titles)
+- Uses per-provider API keys from `.env` (e.g. `OPENAI_API_KEY`, `GEMINI_API_KEY`, optional `ANTHROPIC_API_KEY`, `XAI_API_KEY`)
 - Backend runs on **port 8001** (NOT 8000 - user had another app on 8000)
 
-**`openrouter.py`**
+**`llm_client.py`**
 - `query_model()`: Single async model query
 - `query_models_parallel()`: Parallel queries using `asyncio.gather()`
 - Returns dict with 'content' and optional 'reasoning_details'
@@ -93,7 +94,7 @@ This strict format allows reliable parsing while still getting thoughtful evalua
 
 ### De-anonymization Strategy
 - Models receive: "Response A", "Response B", etc.
-- Backend creates mapping: `{"Response A": "openai/gpt-5.1", ...}`
+- Backend creates mapping: `{"Response A": "openai/gpt-4o-mini", ...}`
 - Frontend displays model names in **bold** for readability
 - Users see explanation that original evaluation used anonymous labels
 - This prevents bias while maintaining transparency
@@ -143,7 +144,10 @@ Models are hardcoded in `backend/config.py`. Chairman can be same or different f
 
 ## Testing Notes
 
-Use `test_openrouter.py` to verify API connectivity and test different model identifiers before adding to council. The script tests both streaming and non-streaming modes.
+There is no hosted aggregator in the loop anymore (no OpenRouter). To verify your keys/model IDs:
+- Set your `.env` keys
+- Run the backend and send a message from the UI, or
+- Write a small script that calls `backend.llm_client.query_model()` for the models in `COUNCIL_MODELS`.
 
 ## Data Flow Summary
 
