@@ -1,8 +1,8 @@
 """3-stage LLM Council orchestration."""
 
 from typing import List, Dict, Any, Tuple
-from .openrouter import query_models_parallel, query_model
-from .config import COUNCIL_MODELS, CHAIRMAN_MODEL
+from .llm_client import query_models_parallel, query_model
+from .config import COUNCIL_MODELS, CHAIRMAN_MODEL, TITLE_MODEL
 
 
 async def stage1_collect_responses(user_query: str) -> List[Dict[str, Any]]:
@@ -274,11 +274,19 @@ Title:"""
 
     messages = [{"role": "user", "content": title_prompt}]
 
-    # Use gemini-2.5-flash for title generation (fast and cheap)
-    response = await query_model("google/gemini-2.5-flash", messages, timeout=30.0)
+    # Use a fast/cheap model for title generation, but fall back to other configured
+    # models if the provider/key for TITLE_MODEL isn't set up.
+    candidate_models = [TITLE_MODEL, CHAIRMAN_MODEL] + [
+        m for m in COUNCIL_MODELS if m not in {TITLE_MODEL, CHAIRMAN_MODEL}
+    ]
+
+    response = None
+    for model_id in candidate_models:
+        response = await query_model(model_id, messages, timeout=30.0)
+        if response and (response.get("content") or "").strip():
+            break
 
     if response is None:
-        # Fallback to a generic title
         return "New Conversation"
 
     title = response.get('content', 'New Conversation').strip()
