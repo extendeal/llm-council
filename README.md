@@ -55,6 +55,11 @@ Notes:
 - A ChatGPT / Gemini subscription is separate from API access — you still need API keys from each provider’s developer console.
 - This backend calls providers directly (no OpenRouter).
 
+Quick check (optional):
+```bash
+python3 -m backend.test_llm_client
+```
+
 ### 3. Configure Models (Optional)
 
 Edit `backend/config.py` to customize the council:

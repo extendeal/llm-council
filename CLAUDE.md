@@ -147,7 +147,7 @@ Models are hardcoded in `backend/config.py`. Chairman can be same or different f
 There is no hosted aggregator in the loop anymore (no OpenRouter). To verify your keys/model IDs:
 - Set your `.env` keys
 - Run the backend and send a message from the UI, or
-- Write a small script that calls `backend.llm_client.query_model()` for the models in `COUNCIL_MODELS`.
+- Run `python3 -m backend.test_llm_client`, which calls `backend.llm_client.query_model()` for the models in `COUNCIL_MODELS`.
 
 ## Data Flow Summary
 
